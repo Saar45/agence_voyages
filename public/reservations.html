@@ -173,7 +173,7 @@
 
   <script src="/js/app.js"></script>
   <script>
-    const { api, ui, modal } = window.VoyagesHorizon;
+    const { api, ui, modal, escapeHtml } = window.VoyagesHorizon;
     let reservationToCancel = null;
     let reservationToDelete = null;
     let voyagesData = {};
@@ -185,7 +185,7 @@
         const clients = response.data || [];
         const select = document.getElementById('reservation-clientId');
         select.innerHTML = '<option value="">Sélectionner un client...</option>' +
-          clients.map(c => `<option value="${c.id}">${c.prenom} ${c.nom} (${c.email})</option>`).join('');
+          clients.map(c => `<option value="${c.id}">${escapeHtml(c.prenom)} ${escapeHtml(c.nom)} (${escapeHtml(c.email)})</option>`).join('');
       } catch (error) {
         console.error('Error loading clients:', error);
       }
@@ -198,11 +198,11 @@
         const voyages = response.data || [];
         voyagesData = {};
         voyages.forEach(v => voyagesData[v.id] = v);
-        
+
         const select = document.getElementById('reservation-voyageId');
         select.innerHTML = '<option value="">Sélectionner un voyage...</option>' +
-          voyages.filter(v => v.placesDisponibles > 0).map(v => 
-            `<option value="${v.id}">${v.titre} - ${v.destination?.nom || ''} (${v.placesDisponibles} places)</option>`
+          voyages.filter(v => v.placesDisponibles > 0).map(v =>
+            `<option value="${v.id}">${escapeHtml(v.titre)} - ${escapeHtml(v.destination?.nom || '')} (${escapeHtml(v.placesDisponibles)} places)</option>`
           ).join('');
       } catch (error) {
         console.error('Error loading voyages:', error);
@@ -213,14 +213,14 @@
     function updateVoyageInfo() {
       const voyageId = document.getElementById('reservation-voyageId').value;
       const infoDiv = document.getElementById('voyage-info');
-      
+
       if (voyageId && voyagesData[voyageId]) {
         const voyage = voyagesData[voyageId];
         infoDiv.innerHTML = `
-          <strong>${voyage.titre}</strong><br>
+          <strong>${escapeHtml(voyage.titre)}</strong><br>
           <small>📅 ${ui.formatDate(voyage.dateDepart)} - ${ui.formatDate(voyage.dateRetour)}</small><br>
           <small>💰 ${ui.formatPrice(voyage.prixBase)} / personne</small><br>
-          <small>👥 ${voyage.placesDisponibles} places disponibles</small>
+          <small>👥 ${escapeHtml(voyage.placesDisponibles)} places disponibles</small>
         `;
         infoDiv.classList.remove('hidden');
         document.getElementById('reservation-nombrePersonnes').max = voyage.placesDisponibles;
@@ -236,11 +236,11 @@
       const voyageId = document.getElementById('reservation-voyageId').value;
       const nombrePersonnes = parseInt(document.getElementById('reservation-nombrePersonnes').value) || 1;
       const totalDiv = document.getElementById('reservation-total');
-      
+
       if (voyageId && voyagesData[voyageId]) {
         const voyage = voyagesData[voyageId];
         const total = parseFloat(voyage.prixBase) * nombrePersonnes;
-        totalDiv.innerHTML = `<strong>Total: ${ui.formatPrice(total)}</strong> (${nombrePersonnes} x ${ui.formatPrice(voyage.prixBase)})`;
+        totalDiv.innerHTML = `<strong>Total: ${ui.formatPrice(total)}</strong> (${escapeHtml(nombrePersonnes)} x ${ui.formatPrice(voyage.prixBase)})`;
         totalDiv.classList.remove('hidden');
       } else {
         totalDiv.classList.add('hidden');
@@ -287,22 +287,22 @@
 
         tbody.innerHTML = reservations.map(reservation => `
           <tr>
-            <td><strong>#${reservation.id}</strong></td>
+            <td><strong>#${escapeHtml(reservation.id)}</strong></td>
             <td>
               ${reservation.client ? `
-                <strong>${reservation.client.prenom} ${reservation.client.nom}</strong><br>
-                <small>${reservation.client.email}</small>
+                <strong>${escapeHtml(reservation.client.prenom)} ${escapeHtml(reservation.client.nom)}</strong><br>
+                <small>${escapeHtml(reservation.client.email)}</small>
               ` : 'Client inconnu'}
             </td>
-            <td>${reservation.voyage?.titre || 'Voyage #' + reservation.voyageId}</td>
+            <td>${escapeHtml(reservation.voyage?.titre || 'Voyage #' + reservation.voyageId)}</td>
             <td>
               ${reservation.voyage?.destination ? `
-                ${reservation.voyage.destination.nom}, ${reservation.voyage.destination.pays}
+                ${escapeHtml(reservation.voyage.destination.nom)}, ${escapeHtml(reservation.voyage.destination.pays)}
               ` : '-'}
             </td>
-            <td>${reservation.nombrePersonnes}</td>
+            <td>${escapeHtml(reservation.nombrePersonnes)}</td>
             <td><strong>${ui.formatPrice(reservation.prixTotal)}</strong></td>
-            <td><span class="badge ${ui.getBadgeClass(reservation.statut)}">${reservation.statut}</span></td>
+            <td><span class="badge ${ui.getBadgeClass(reservation.statut)}">${escapeHtml(reservation.statut)}</span></td>
             <td>${ui.formatDate(reservation.dateReservation)}</td>
             <td>
               <div class="table-actions">
@@ -346,18 +346,18 @@
 
         document.getElementById('view-content').innerHTML = `
           <div class="mb-2">
-            <h3>📋 Réservation #${reservation.id}</h3>
-            <span class="badge ${ui.getBadgeClass(reservation.statut)}">${reservation.statut}</span>
+            <h3>📋 Réservation #${escapeHtml(reservation.id)}</h3>
+            <span class="badge ${ui.getBadgeClass(reservation.statut)}">${escapeHtml(reservation.statut)}</span>
           </div>
-          
+
           <div class="card mb-2">
             <div class="card-body">
               <h4>👤 Client</h4>
               ${reservation.client ? `
-                <p><strong>${reservation.client.prenom} ${reservation.client.nom}</strong></p>
+                <p><strong>${escapeHtml(reservation.client.prenom)} ${escapeHtml(reservation.client.nom)}</strong></p>
                 <div class="card-info">
-                  <div class="card-info-item"><span>📧</span><span>${reservation.client.email}</span></div>
-                  ${reservation.client.telephone ? `<div class="card-info-item"><span>📞</span><span>${reservation.client.telephone}</span></div>` : ''}
+                  <div class="card-info-item"><span>📧</span><span>${escapeHtml(reservation.client.email)}</span></div>
+                  ${reservation.client.telephone ? `<div class="card-info-item"><span>📞</span><span>${escapeHtml(reservation.client.telephone)}</span></div>` : ''}
                 </div>
               ` : '<p>Client inconnu</p>'}
             </div>
@@ -367,9 +367,9 @@
             <div class="card-body">
               <h4>✈️ Voyage</h4>
               ${reservation.voyage ? `
-                <p><strong>${reservation.voyage.titre}</strong></p>
+                <p><strong>${escapeHtml(reservation.voyage.titre)}</strong></p>
                 <div class="card-info">
-                  <div class="card-info-item"><span>📍</span><span>${reservation.voyage.destination?.nom || ''}, ${reservation.voyage.destination?.pays || ''}</span></div>
+                  <div class="card-info-item"><span>📍</span><span>${escapeHtml(reservation.voyage.destination?.nom || '')}, ${escapeHtml(reservation.voyage.destination?.pays || '')}</span></div>
                   <div class="card-info-item"><span>📅</span><span>${ui.formatDate(reservation.voyage.dateDepart)} - ${ui.formatDate(reservation.voyage.dateRetour)}</span></div>
                 </div>
               ` : '<p>Voyage inconnu</p>'}
@@ -380,7 +380,7 @@
             <div class="card-body">
               <h4>💰 Détails</h4>
               <div class="card-info">
-                <div class="card-info-item"><span>👥</span><span>${reservation.nombrePersonnes} personne(s)</span></div>
+                <div class="card-info-item"><span>👥</span><span>${escapeHtml(reservation.nombrePersonnes)} personne(s)</span></div>
                 <div class="card-info-item"><span>💵</span><span><strong>${ui.formatPrice(reservation.prixTotal)}</strong></span></div>
                 <div class="card-info-item"><span>📅</span><span>Réservé le ${ui.formatDate(reservation.dateReservation)}</span></div>
               </div>
@@ -396,6 +396,9 @@
 
     // Save reservation
     async function saveReservation() {
+      const form = document.getElementById('reservation-form');
+      if (!form.reportValidity()) return;
+
       const clientId = document.getElementById('reservation-clientId').value;
       const voyageId = document.getElementById('reservation-voyageId').value;
       const nombrePersonnes = parseInt(document.getElementById('reservation-nombrePersonnes').value);

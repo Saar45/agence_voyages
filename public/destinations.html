@@ -79,7 +79,7 @@
       <div class="modal-body">
         <form id="destination-form">
           <input type="hidden" id="destination-id">
-          
+
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Nom *</label>
@@ -176,7 +176,7 @@
 
   <script src="/js/app.js"></script>
   <script>
-    const { api, ui, modal } = window.VoyagesHorizon;
+    const { api, ui, modal, escapeHtml } = window.VoyagesHorizon;
     let destinationToDelete = null;
 
     // Load destinations
@@ -203,32 +203,32 @@
         container.innerHTML = destinations.map(dest => `
           <div class="card">
             <div class="card-header">
-              <h3>${ui.getContinentIcon(dest.continent)} ${dest.nom}</h3>
-              <p>${dest.pays}</p>
+              <h3>${ui.getContinentIcon(dest.continent)} ${escapeHtml(dest.nom)}</h3>
+              <p>${escapeHtml(dest.pays)}</p>
             </div>
             <div class="card-body">
               <div class="card-info">
                 <div class="card-info-item">
                   <span>🌡️</span>
-                  <span>${dest.climat || 'Non spécifié'}</span>
+                  <span>${escapeHtml(dest.climat || 'Non spécifié')}</span>
                 </div>
                 <div class="card-info-item">
                   <span>🗓️</span>
-                  <span>${dest.meilleurePeriode || 'Toute l\'année'}</span>
+                  <span>${escapeHtml(dest.meilleurePeriode || 'Toute l\'année')}</span>
                 </div>
                 <div class="card-info-item">
                   <span>💬</span>
-                  <span>${dest.langues || 'Non spécifié'}</span>
+                  <span>${escapeHtml(dest.langues || 'Non spécifié')}</span>
                 </div>
               </div>
-              <p class="card-description">${dest.description || 'Aucune description disponible.'}</p>
-              <span class="badge badge-primary">${dest.continent}</span>
+              <p class="card-description">${escapeHtml(dest.description || 'Aucune description disponible.')}</p>
+              <span class="badge badge-primary">${escapeHtml(dest.continent)}</span>
               <span class="badge ${dest.isActive ? 'badge-success' : 'badge-danger'}">${dest.isActive ? 'Active' : 'Inactive'}</span>
             </div>
             <div class="card-footer">
               <span class="card-info-item">
                 <span>💱</span>
-                <span>${dest.monnaie || '-'}</span>
+                <span>${escapeHtml(dest.monnaie || '-')}</span>
               </span>
               <div class="table-actions">
                 <button class="btn btn-sm btn-outline" onclick="editDestination(${dest.id})">✏️ Modifier</button>
@@ -277,6 +277,9 @@
 
     // Save destination
     async function saveDestination() {
+      const form = document.getElementById('destination-form');
+      if (!form.reportValidity()) return;
+
       const id = document.getElementById('destination-id').value;
       const data = {
         nom: document.getElementById('destination-nom').value,

@@ -9,331 +9,346 @@
   const API_BASE_URL = '/api';
 
   // =============================================================================
+  // HTML Escaping (XSS Prevention)
+  // =============================================================================
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // =============================================================================
   // API Service
   // =============================================================================
 
   const api = {
-  async request(endpoint, options = {}) {
-    const url = `${API_BASE_URL}${endpoint}`;
-    const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    };
+    async request(endpoint, options = {}) {
+      const url = `${API_BASE_URL}${endpoint}`;
+      const config = {
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers,
+        },
+        ...options,
+      };
 
-    if (options.body && typeof options.body === 'object') {
-      config.body = JSON.stringify(options.body);
-    }
-
-    try {
-      const response = await fetch(url, config);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Une erreur est survenue');
+      if (options.body && typeof options.body === 'object') {
+        config.body = JSON.stringify(options.body);
       }
 
-      return data;
-    } catch (error) {
-      console.error('API Error:', error);
-      throw error;
-    }
-  },
+      try {
+        const response = await fetch(url, config);
+        const data = await response.json();
 
-  // Destinations
-  async getDestinations(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/destinations${query ? '?' + query : ''}`);
-  },
+        if (!response.ok) {
+          throw new Error(data.error || 'Une erreur est survenue');
+        }
 
-  async getDestination(id) {
-    return this.request(`/destinations/${id}`);
-  },
+        return data;
+      } catch (error) {
+        console.error('API Error:', error);
+        throw error;
+      }
+    },
 
-  async createDestination(data) {
-    return this.request('/destinations', { method: 'POST', body: data });
-  },
+    // Destinations
+    async getDestinations(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/destinations${query ? '?' + query : ''}`);
+    },
 
-  async updateDestination(id, data) {
-    return this.request(`/destinations/${id}`, { method: 'PUT', body: data });
-  },
+    async getDestination(id) {
+      return this.request(`/destinations/${id}`);
+    },
 
-  async deleteDestination(id) {
-    return this.request(`/destinations/${id}`, { method: 'DELETE' });
-  },
+    async createDestination(data) {
+      return this.request('/destinations', { method: 'POST', body: data });
+    },
 
-  // Voyages
-  async getVoyages(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/voyages${query ? '?' + query : ''}`);
-  },
+    async updateDestination(id, data) {
+      return this.request(`/destinations/${id}`, { method: 'PUT', body: data });
+    },
 
-  async getVoyage(id) {
-    return this.request(`/voyages/${id}`);
-  },
+    async deleteDestination(id) {
+      return this.request(`/destinations/${id}`, { method: 'DELETE' });
+    },
 
-  async getUpcomingVoyages() {
-    return this.request('/voyages/prochains');
-  },
+    // Voyages
+    async getVoyages(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/voyages${query ? '?' + query : ''}`);
+    },
 
-  async createVoyage(data) {
-    return this.request('/voyages', { method: 'POST', body: data });
-  },
+    async getVoyage(id) {
+      return this.request(`/voyages/${id}`);
+    },
 
-  async updateVoyage(id, data) {
-    return this.request(`/voyages/${id}`, { method: 'PUT', body: data });
-  },
+    async getUpcomingVoyages() {
+      return this.request('/voyages/prochains');
+    },
 
-  async deleteVoyage(id) {
-    return this.request(`/voyages/${id}`, { method: 'DELETE' });
-  },
+    async createVoyage(data) {
+      return this.request('/voyages', { method: 'POST', body: data });
+    },
 
-  async bookVoyage(voyageId, clientId, nombrePersonnes) {
-    return this.request(`/voyages/${voyageId}/reserver`, {
-      method: 'POST',
-      body: { clientId, nombrePersonnes },
-    });
-  },
+    async updateVoyage(id, data) {
+      return this.request(`/voyages/${id}`, { method: 'PUT', body: data });
+    },
 
-  // Clients
-  async getClients(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/clients${query ? '?' + query : ''}`);
-  },
+    async deleteVoyage(id) {
+      return this.request(`/voyages/${id}`, { method: 'DELETE' });
+    },
 
-  async getClient(id) {
-    return this.request(`/clients/${id}`);
-  },
+    async bookVoyage(voyageId, clientId, nombrePersonnes) {
+      return this.request(`/voyages/${voyageId}/reserver`, {
+        method: 'POST',
+        body: { clientId, nombrePersonnes },
+      });
+    },
 
-  async createClient(data) {
-    return this.request('/clients', { method: 'POST', body: data });
-  },
+    // Clients
+    async getClients(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/clients${query ? '?' + query : ''}`);
+    },
 
-  async updateClient(id, data) {
-    return this.request(`/clients/${id}`, { method: 'PUT', body: data });
-  },
+    async getClient(id) {
+      return this.request(`/clients/${id}`);
+    },
 
-  async deleteClient(id) {
-    return this.request(`/clients/${id}`, { method: 'DELETE' });
-  },
+    async createClient(data) {
+      return this.request('/clients', { method: 'POST', body: data });
+    },
 
-  // Reservations
-  async getReservations(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/reservations${query ? '?' + query : ''}`);
-  },
+    async updateClient(id, data) {
+      return this.request(`/clients/${id}`, { method: 'PUT', body: data });
+    },
 
-  async getReservation(id) {
-    return this.request(`/reservations/${id}`);
-  },
+    async deleteClient(id) {
+      return this.request(`/clients/${id}`, { method: 'DELETE' });
+    },
 
-  async createReservation(data) {
-    return this.request('/reservations', { method: 'POST', body: data });
-  },
+    // Reservations
+    async getReservations(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/reservations${query ? '?' + query : ''}`);
+    },
 
-  async cancelReservation(id) {
-    return this.request(`/reservations/${id}/annuler`, { method: 'PUT' });
-  },
+    async getReservation(id) {
+      return this.request(`/reservations/${id}`);
+    },
 
-  async deleteReservation(id) {
-    return this.request(`/reservations/${id}`, { method: 'DELETE' });
-  },
+    async createReservation(data) {
+      return this.request('/reservations', { method: 'POST', body: data });
+    },
 
-  // Hébergements
-  async getHebergements(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/hebergements${query ? '?' + query : ''}`);
-  },
+    async cancelReservation(id) {
+      return this.request(`/reservations/${id}/annuler`, { method: 'PUT' });
+    },
 
-  async getHebergement(id) {
-    return this.request(`/hebergements/${id}`);
-  },
+    async deleteReservation(id) {
+      return this.request(`/reservations/${id}`, { method: 'DELETE' });
+    },
 
-  async createHebergement(data) {
-    return this.request('/hebergements', { method: 'POST', body: data });
-  },
+    // Hebergements
+    async getHebergements(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/hebergements${query ? '?' + query : ''}`);
+    },
 
-  async updateHebergement(id, data) {
-    return this.request(`/hebergements/${id}`, { method: 'PUT', body: data });
-  },
+    async getHebergement(id) {
+      return this.request(`/hebergements/${id}`);
+    },
 
-  async deleteHebergement(id) {
-    return this.request(`/hebergements/${id}`, { method: 'DELETE' });
-  },
+    async createHebergement(data) {
+      return this.request('/hebergements', { method: 'POST', body: data });
+    },
 
-  // Activités
-  async getActivites(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    return this.request(`/activites${query ? '?' + query : ''}`);
-  },
+    async updateHebergement(id, data) {
+      return this.request(`/hebergements/${id}`, { method: 'PUT', body: data });
+    },
 
-  async getActivite(id) {
-    return this.request(`/activites/${id}`);
-  },
+    async deleteHebergement(id) {
+      return this.request(`/hebergements/${id}`, { method: 'DELETE' });
+    },
 
-  async createActivite(data) {
-    return this.request('/activites', { method: 'POST', body: data });
-  },
+    // Activites
+    async getActivites(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return this.request(`/activites${query ? '?' + query : ''}`);
+    },
 
-  async updateActivite(id, data) {
-    return this.request(`/activites/${id}`, { method: 'PUT', body: data });
-  },
+    async getActivite(id) {
+      return this.request(`/activites/${id}`);
+    },
 
-  async deleteActivite(id) {
-    return this.request(`/activites/${id}`, { method: 'DELETE' });
-  },
-};
+    async createActivite(data) {
+      return this.request('/activites', { method: 'POST', body: data });
+    },
 
-// =============================================================================
-// UI Utilities
-// =============================================================================
+    async updateActivite(id, data) {
+      return this.request(`/activites/${id}`, { method: 'PUT', body: data });
+    },
 
-const ui = {
-  showLoading(container) {
-    container.innerHTML = `
-      <div class="loading">
-        <div class="spinner"></div>
-        <p>Chargement...</p>
-      </div>
-    `;
-  },
+    async deleteActivite(id) {
+      return this.request(`/activites/${id}`, { method: 'DELETE' });
+    },
+  };
 
-  showError(container, message) {
-    container.innerHTML = `
-      <div class="alert alert-danger">
-        <span>⚠️</span>
-        <span>${message}</span>
-      </div>
-    `;
-  },
+  // =============================================================================
+  // UI Utilities
+  // =============================================================================
 
-  showEmpty(container, message = 'Aucun élément trouvé', icon = '📭') {
-    container.innerHTML = `
-      <div class="empty-state">
-        <span>${icon}</span>
-        <h3>${message}</h3>
-        <p>Aucune donnée à afficher pour le moment.</p>
-      </div>
-    `;
-  },
+  const ui = {
+    showLoading(container) {
+      container.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Chargement...</p>
+        </div>
+      `;
+    },
 
-  showAlert(message, type = 'success') {
-    const alertContainer = document.getElementById('alert-container');
-    if (!alertContainer) return;
+    showError(container, message) {
+      container.innerHTML = `
+        <div class="alert alert-danger">
+          <span>⚠️</span>
+          <span>${escapeHtml(message)}</span>
+        </div>
+      `;
+    },
 
-    const icons = {
-      success: '✅',
-      danger: '❌',
-      warning: '⚠️',
-      info: 'ℹ️',
-    };
+    showEmpty(container, message = 'Aucun élément trouvé', icon = '📭') {
+      container.innerHTML = `
+        <div class="empty-state">
+          <span>${escapeHtml(icon)}</span>
+          <h3>${escapeHtml(message)}</h3>
+          <p>Aucune donnée à afficher pour le moment.</p>
+        </div>
+      `;
+    },
 
-    const alert = document.createElement('div');
-    alert.className = `alert alert-${type}`;
-    alert.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
-    alertContainer.appendChild(alert);
+    showAlert(message, type = 'success') {
+      const alertContainer = document.getElementById('alert-container');
+      if (!alertContainer) return;
 
-    setTimeout(() => {
-      alert.remove();
-    }, 5000);
-  },
+      const icons = {
+        success: '✅',
+        danger: '❌',
+        warning: '⚠️',
+        info: 'ℹ️',
+      };
 
-  formatDate(dateString) {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    });
-  },
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.innerHTML = `<span>${icons[type]}</span><span>${escapeHtml(message)}</span>`;
+      alertContainer.appendChild(alert);
 
-  formatPrice(price) {
-    if (price === null || price === undefined) return '-';
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: 'EUR',
-    }).format(price);
-  },
+      setTimeout(() => {
+        alert.remove();
+      }, 5000);
+    },
 
-  getBadgeClass(status) {
-    const statusClasses = {
-      Confirmée: 'badge-success',
-      'En attente': 'badge-warning',
-      Annulée: 'badge-danger',
-      Facile: 'badge-success',
-      Modéré: 'badge-warning',
-      Difficile: 'badge-danger',
-      Extrême: 'badge-danger',
-    };
-    return statusClasses[status] || 'badge-info';
-  },
+    formatDate(dateString) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
+    },
 
-  getContinentIcon(continent) {
-    const icons = {
-      Europe: '🇪🇺',
-      Asie: '🌏',
-      Amérique: '🌎',
-      Afrique: '🌍',
-      Océanie: '🏝️',
-      Antarctique: '🧊',
-    };
-    return icons[continent] || '🌐';
-  },
-};
+    formatPrice(price) {
+      if (price === null || price === undefined) return '-';
+      return new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR',
+      }).format(price);
+    },
 
-// =============================================================================
-// Modal Management
-// =============================================================================
+    getBadgeClass(status) {
+      const statusClasses = {
+        'Confirmée': 'badge-success',
+        'En attente': 'badge-warning',
+        'Annulée': 'badge-danger',
+        'Facile': 'badge-success',
+        'Modéré': 'badge-warning',
+        'Difficile': 'badge-danger',
+        'Extrême': 'badge-danger',
+      };
+      return statusClasses[status] || 'badge-info';
+    },
 
-const modal = {
-  open(modalId) {
-    const modalElement = document.getElementById(modalId);
-    if (modalElement) {
-      modalElement.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-  },
+    getContinentIcon(continent) {
+      const icons = {
+        'Europe': '🇪🇺',
+        'Asie': '🌏',
+        'Amérique': '🌎',
+        'Afrique': '🌍',
+        'Océanie': '🏝️',
+        'Antarctique': '🧊',
+      };
+      return icons[continent] || '🌐';
+    },
+  };
 
-  close(modalId) {
-    const modalElement = document.getElementById(modalId);
-    if (modalElement) {
-      modalElement.classList.remove('active');
+  // =============================================================================
+  // Modal Management
+  // =============================================================================
+
+  const modal = {
+    open(modalId) {
+      const modalElement = document.getElementById(modalId);
+      if (modalElement) {
+        modalElement.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    },
+
+    close(modalId) {
+      const modalElement = document.getElementById(modalId);
+      if (modalElement) {
+        modalElement.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    },
+
+    closeAll() {
+      document.querySelectorAll('.modal-overlay').forEach((m) => {
+        m.classList.remove('active');
+      });
       document.body.style.overflow = '';
+    },
+  };
+
+  // Close modal when clicking outside
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal-overlay')) {
+      modal.closeAll();
     }
-  },
+  });
 
-  closeAll() {
-    document.querySelectorAll('.modal-overlay').forEach((m) => {
-      m.classList.remove('active');
-    });
-    document.body.style.overflow = '';
-  },
-};
+  // Close modal on escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modal.closeAll();
+    }
+  });
 
-// Close modal when clicking outside
-document.addEventListener('click', (e) => {
-  if (e.target.classList.contains('modal-overlay')) {
-    modal.closeAll();
-  }
-});
-
-// Close modal on escape key
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    modal.closeAll();
-  }
-});
-
-// =============================================================================
-// Export for use in page-specific scripts
-// =============================================================================
+  // =============================================================================
+  // Export for use in page-specific scripts
+  // =============================================================================
 
   window.VoyagesHorizon = {
     api,
     ui,
     modal,
+    escapeHtml,
   };
 })();

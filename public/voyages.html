@@ -81,7 +81,7 @@
       <div class="modal-body">
         <form id="voyage-form">
           <input type="hidden" id="voyage-id">
-          
+
           <div class="form-group">
             <label class="form-label">Titre *</label>
             <input type="text" id="voyage-titre" class="form-control" required placeholder="Ex: Découverte de Paris">
@@ -170,7 +170,7 @@
         <div id="booking-voyage-info" class="mb-2"></div>
         <form id="booking-form">
           <input type="hidden" id="booking-voyageId">
-          
+
           <div class="form-group">
             <label class="form-label">Client *</label>
             <select id="booking-clientId" class="form-control" required>
@@ -213,7 +213,7 @@
 
   <script src="/js/app.js"></script>
   <script>
-    const { api, ui, modal } = window.VoyagesHorizon;
+    const { api, ui, modal, escapeHtml } = window.VoyagesHorizon;
     let voyageToDelete = null;
     let currentVoyagePrice = 0;
     let destinations = [];
@@ -226,7 +226,7 @@
         destinations = response.data || [];
         const select = document.getElementById('voyage-destinationId');
         select.innerHTML = '<option value="">Sélectionner une destination...</option>' +
-          destinations.map(d => `<option value="${d.id}">${d.nom}, ${d.pays}</option>`).join('');
+          destinations.map(d => `<option value="${d.id}">${escapeHtml(d.nom)}, ${escapeHtml(d.pays)}</option>`).join('');
       } catch (error) {
         console.error('Error loading destinations:', error);
       }
@@ -239,7 +239,7 @@
         clients = response.data || [];
         const select = document.getElementById('booking-clientId');
         select.innerHTML = '<option value="">Sélectionner un client...</option>' +
-          clients.map(c => `<option value="${c.id}">${c.prenom} ${c.nom} (${c.email})</option>`).join('');
+          clients.map(c => `<option value="${c.id}">${escapeHtml(c.prenom)} ${escapeHtml(c.nom)} (${escapeHtml(c.email)})</option>`).join('');
       } catch (error) {
         console.error('Error loading clients:', error);
       }
@@ -269,12 +269,12 @@
         container.innerHTML = voyages.map(voyage => {
           const isPast = new Date(voyage.dateDepart) < new Date();
           const noPlaces = voyage.placesDisponibles <= 0;
-          
+
           return `
             <div class="card">
               <div class="card-header">
-                <h3>${voyage.titre}</h3>
-                <p>${voyage.destination?.nom || 'Destination'}, ${voyage.destination?.pays || ''}</p>
+                <h3>${escapeHtml(voyage.titre)}</h3>
+                <p>${escapeHtml(voyage.destination?.nom || 'Destination')}, ${escapeHtml(voyage.destination?.pays || '')}</p>
               </div>
               <div class="card-body">
                 <div class="card-info">
@@ -284,16 +284,16 @@
                   </div>
                   <div class="card-info-item">
                     <span>⏱️</span>
-                    <span>${voyage.dureeJours} jours</span>
+                    <span>${escapeHtml(voyage.dureeJours)} jours</span>
                   </div>
                   <div class="card-info-item">
                     <span>👥</span>
-                    <span>${voyage.placesDisponibles} places</span>
+                    <span>${escapeHtml(voyage.placesDisponibles)} places</span>
                   </div>
                 </div>
-                <p class="card-description">${voyage.description || 'Découvrez cette destination exceptionnelle.'}</p>
-                <span class="badge ${ui.getBadgeClass(voyage.niveauDifficulte)}">${voyage.niveauDifficulte}</span>
-                <span class="badge badge-info">${voyage.typeVoyage}</span>
+                <p class="card-description">${escapeHtml(voyage.description || 'Découvrez cette destination exceptionnelle.')}</p>
+                <span class="badge ${ui.getBadgeClass(voyage.niveauDifficulte)}">${escapeHtml(voyage.niveauDifficulte)}</span>
+                <span class="badge badge-info">${escapeHtml(voyage.typeVoyage)}</span>
                 ${isPast ? '<span class="badge badge-danger">Passé</span>' : ''}
                 ${noPlaces ? '<span class="badge badge-warning">Complet</span>' : ''}
               </div>
@@ -328,7 +328,7 @@
     // Edit voyage
     async function editVoyage(id) {
       await loadDestinationsSelect();
-      
+
       try {
         const response = await api.getVoyage(id);
         const voyage = response.data;
@@ -354,6 +354,9 @@
 
     // Save voyage
     async function saveVoyage() {
+      const form = document.getElementById('voyage-form');
+      if (!form.reportValidity()) return;
+
       const id = document.getElementById('voyage-id').value;
       const data = {
         titre: document.getElementById('voyage-titre').value,
@@ -386,7 +389,7 @@
     // Open booking modal
     async function openBookingModal(voyageId) {
       await loadClientsSelect();
-      
+
       try {
         const response = await api.getVoyage(voyageId);
         const voyage = response.data;
@@ -394,15 +397,15 @@
         currentVoyagePrice = parseFloat(voyage.prixBase);
         document.getElementById('booking-voyageId').value = voyage.id;
         document.getElementById('booking-voyage-info').innerHTML = `
-          <strong>${voyage.titre}</strong><br>
-          <small>${voyage.destination?.nom || ''}, ${voyage.destination?.pays || ''}</small><br>
+          <strong>${escapeHtml(voyage.titre)}</strong><br>
+          <small>${escapeHtml(voyage.destination?.nom || '')}, ${escapeHtml(voyage.destination?.pays || '')}</small><br>
           <small>Du ${ui.formatDate(voyage.dateDepart)} au ${ui.formatDate(voyage.dateRetour)}</small><br>
-          <small>Places disponibles: ${voyage.placesDisponibles}</small>
+          <small>Places disponibles: ${escapeHtml(voyage.placesDisponibles)}</small>
         `;
         document.getElementById('booking-nombrePersonnes').value = 1;
         document.getElementById('booking-nombrePersonnes').max = voyage.placesDisponibles;
         updateBookingTotal();
-        
+
         modal.open('booking-modal');
       } catch (error) {
         ui.showAlert('Impossible de charger le voyage', 'danger');
@@ -414,7 +417,7 @@
       const nombrePersonnes = parseInt(document.getElementById('booking-nombrePersonnes').value) || 1;
       const total = currentVoyagePrice * nombrePersonnes;
       document.getElementById('booking-total').innerHTML = `
-        <strong>Total: ${ui.formatPrice(total)}</strong> (${nombrePersonnes} x ${ui.formatPrice(currentVoyagePrice)})
+        <strong>Total: ${ui.formatPrice(total)}</strong> (${escapeHtml(nombrePersonnes)} x ${ui.formatPrice(currentVoyagePrice)})
       `;
     }
 
@@ -422,6 +425,9 @@
 
     // Confirm booking
     async function confirmBooking() {
+      const form = document.getElementById('booking-form');
+      if (!form.reportValidity()) return;
+
       const voyageId = document.getElementById('booking-voyageId').value;
       const clientId = document.getElementById('booking-clientId').value;
       const nombrePersonnes = parseInt(document.getElementById('booking-nombrePersonnes').value);
